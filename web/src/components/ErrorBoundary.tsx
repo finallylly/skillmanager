@@ -16,7 +16,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack?: string | null }) {
-    console.error('[Skill Hub] React error:', error, info)
+    console.error('[Skill Manager] React error:', error, info)
   }
 
   render() {
@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-slate-950 text-slate-200 p-8 font-mono">
           <div className="max-w-3xl mx-auto">
             <h1 className="text-2xl font-bold text-red-400 mb-4">
-              ⚠️ Skill Hub crashed
+              ⚠️ Skill Manager crashed
             </h1>
             <p className="text-slate-400 mb-6">
               前端崩溃了。请截图这段信息发给作者，或访问{' '}

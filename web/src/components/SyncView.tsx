@@ -75,7 +75,7 @@ function ExportSection() {
       const url = URL.createObjectURL(blob)
       const cd = res.headers.get('Content-Disposition') || ''
       const match = cd.match(/filename="([^"]+)"/)
-      const filename = match?.[1] || 'skill-hub-backup.tar.gz'
+      const filename = match?.[1] || 'skill-manager-backup.tar.gz'
       const a = document.createElement('a')
       a.href = url
       a.download = filename
@@ -83,7 +83,7 @@ function ExportSection() {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      console.info(`[skill-hub] exported ${skillCount} skills as ${filename}`)
+      console.info(`[skill-manager] exported ${skillCount} skills as ${filename}`)
     } catch (e: any) {
       setError(e?.message || '导出失败')
     } finally {
@@ -183,7 +183,7 @@ function ConnectForm({ onConnected }: { onConnected: () => void }) {
             在此创建 Token
           </a>{' '}
           — 需要 <code className="text-slate-400 bg-slate-950 px-1 rounded">repo</code> scope(或
-          Fine-grained 的 Contents: Read & Write)。Token 会保存在 ~/.config/skill-hub/credentials.json
+          Fine-grained 的 Contents: Read & Write)。Token 会保存在 ~/.config/skill-manager/credentials.json
           (权限 600),仅本机可读。
         </p>
       </div>

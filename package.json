@@ -1,11 +1,11 @@
 {
-  "name": "claude-skill-hub",
+  "name": "claude-skill-manager",
   "version": "0.3.0",
   "description": "Claude Code Skill Manager - 一键扫描并管理所有 Claude Agent Skills",
   "type": "module",
   "bin": {
-    "claude-skill-hub": "bin/cli.js",
-    "skill-hub": "bin/cli.js"
+    "claude-skill-manager": "bin/cli.js",
+    "skill-manager": "bin/cli.js"
   },
   "files": [
     "bin",

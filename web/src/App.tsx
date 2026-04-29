@@ -43,7 +43,7 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState<boolean>(false)
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('skill-hub:sidebar') !== 'closed'
+      return localStorage.getItem('skill-manager:sidebar') !== 'closed'
     } catch {
       return true
     }
@@ -51,7 +51,7 @@ function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('skill-hub:sidebar', sidebarOpen ? 'open' : 'closed')
+      localStorage.setItem('skill-manager:sidebar', sidebarOpen ? 'open' : 'closed')
     } catch {}
   }, [sidebarOpen])
 

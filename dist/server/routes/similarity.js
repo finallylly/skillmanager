@@ -4,7 +4,7 @@ import os from 'os';
 import { detectSimilarSkills } from '../scanner/similarity.js';
 import { getCachedResult } from './skills.js';
 import { fullScan } from '../scanner/discovery.js';
-const STORE_DIR = path.join(os.homedir(), '.claude', 'skill-hub');
+const STORE_DIR = path.join(os.homedir(), '.claude', 'skill-manager');
 const IGNORED_FILE = path.join(STORE_DIR, 'ignored-pairs.json');
 async function loadIgnored() {
     try {

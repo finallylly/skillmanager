@@ -5,6 +5,9 @@ import crypto from 'crypto';
 import { parseSkillMd, listSkillFiles, getSkillMdPath } from './parser.js';
 import { resolveSymlink, identifySource } from './symlink.js';
 import { AGENTS, allAgentGlobalAbsPaths, allAgentProjectRelPaths, isValidAgentId, } from './agents.js';
+import { classifyAll } from './taxonomy.js';
+import { detectSimilarSkills } from './similarity.js';
+import { computeHealth } from './health.js';
 const homedir = os.homedir();
 function makeId(p) {
     return crypto.createHash('md5').update(p).digest('hex').slice(0, 12);
@@ -127,6 +130,7 @@ async function scanSkillDir(skillDir, scope, agent, projectName, projectPath, di
             scope,
             agent: resolvedAgent,
             source,
+            category: '', // populated later by classifyAll()
             path: entryPath,
             realPath,
             symlinkTarget: symlinkInfo.isSymlink ? symlinkInfo.target : undefined,
@@ -220,7 +224,7 @@ async function discoverProjects() {
     }
     // 3. CWD + walk up 3 levels — skip the user's home directory, whose
     //    `.claude/skills/` etc. are the *global* paths, not project paths.
-    //    Running `skill-hub` from home otherwise causes every global skill to
+    //    Running `skill-manager` from home otherwise causes every global skill to
     //    be double-counted as "lhc (cwd)/<agent>" in the scan report.
     let cwd = process.cwd();
     for (let i = 0; i < 4; i++) {
@@ -312,6 +316,11 @@ function detectConflicts(skills) {
     const conflicts = [];
     for (const [name, group] of byName) {
         if (group.length > 1) {
+            // Same-name entries that resolve to the same physical path are symlinks
+            // pointing at one shared skill — not a real conflict.
+            const realPaths = new Set(group.map((s) => s.realPath));
+            if (realPaths.size <= 1)
+                continue;
             group.forEach((s) => (s.hasConflict = true));
             conflicts.push({ name, skills: group });
         }
@@ -398,22 +407,32 @@ export async function fullScan() {
         dedupedSkills.push(s);
     }
     const conflicts = detectConflicts(dedupedSkills);
+    // Classify skills into categories + generate merge suggestions
+    const { skills: classifiedSkills, categories, mergeSuggestions, byCategory } = classifyAll(dedupedSkills);
+    // Similarity detection (used by health check)
+    const similarGroups = detectSimilarSkills(classifiedSkills);
+    // Health diagnostics
+    const health = computeHealth(classifiedSkills, conflicts, similarGroups, categories, mergeSuggestions);
     const bySource = {};
     const byAgent = {};
-    for (const s of dedupedSkills) {
+    for (const s of classifiedSkills) {
         bySource[s.source] = (bySource[s.source] || 0) + 1;
         byAgent[s.agent] = (byAgent[s.agent] || 0) + 1;
     }
     return {
-        skills: dedupedSkills,
+        skills: classifiedSkills,
         projects,
         conflicts,
+        categories,
+        mergeSuggestions,
+        health,
         stats: {
-            total: dedupedSkills.length,
-            global: dedupedSkills.filter((s) => s.scope === 'global').length,
-            project: dedupedSkills.filter((s) => s.scope === 'project').length,
+            total: classifiedSkills.length,
+            global: classifiedSkills.filter((s) => s.scope === 'global').length,
+            project: classifiedSkills.filter((s) => s.scope === 'project').length,
             bySource,
             byAgent,
+            byCategory,
         },
         scannedPaths,
         durationMs: Date.now() - start,

@@ -17,7 +17,7 @@ export async function skillRoutes(app) {
             cachedResult = await fullScan();
         }
         let skills = [...cachedResult.skills];
-        const { scope, source, agent, search } = req.query;
+        const { scope, source, agent, category, search } = req.query;
         if (scope && scope !== 'all') {
             skills = skills.filter((s) => s.scope === scope);
         }
@@ -26,6 +26,9 @@ export async function skillRoutes(app) {
         }
         if (agent && agent !== 'all') {
             skills = skills.filter((s) => s.agent === agent);
+        }
+        if (category && category !== 'all') {
+            skills = skills.filter((s) => s.category === category);
         }
         if (search) {
             const q = search.toLowerCase();
@@ -91,6 +94,8 @@ export async function skillRoutes(app) {
                 scannedPaths: cachedResult.scannedPaths,
             },
             stats: cachedResult.stats,
+            health: cachedResult.health,
+            categories: cachedResult.categories,
         };
     });
 }
